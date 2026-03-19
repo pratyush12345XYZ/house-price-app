@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Praty House</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f9ff;
+            margin: 0;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 30px;
+            color: #1e3a8a;
+        }
+
+        .subtitle {
+            color: gray;
+            margin-bottom: 30px;
+        }
+
+        .main {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 300px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        .card h3 {
+            color: #1e3a8a;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+.result-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+.box {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    width: 200px;
+    text-align: center;
+    box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+}
+
+.box.main {
+    border: 2px solid #2563eb;
+    background: #eff6ff;
+}
+
+.box h2 {
+    color: #2563eb;
+}
+        .result-box {
+            margin: 40px auto;
+            width: 60%;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .price {
+            font-size: 28px;
+            color: #2563eb;
+            margin-top: 10px;
+        }
+
+        #footer {
+            position: fixed;
+            bottom: 10px;
+            width: 100%;
+            font-size: 14px;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Praty House</h1>
+<p class="subtitle">Enter property details to estimate price</p>
+
+<div class="main">
+
+    <!-- Input Card -->
+    <div class="card">
+        <h3>Property Details</h3>
+
+        <label>Area (sq ft)</label>
+        <input type="number" id="area" placeholder="Enter area">
+
+        <label>Bedrooms</label>
+        <input type="number" id="bedrooms" placeholder="Enter bedrooms">
+
+        <button onclick="predict()">Estimate Price</button>
+    </div>
+
+    <!-- Info Card -->
+    <div class="card">
+        <h3>Model Info</h3>
+        <p><b>Algorithm:</b> Linear Regression</p>
+        <p><b>Dataset:</b> Housing Data</p>
+        <p><b>Features:</b> Area, Bedrooms</p>
+        <p><b>Status:</b> Model Ready</p>
+    </div>
+
+</div>
+
+<!-- Result -->
+<div class="result-box">
+    <h3>Prediction Result</h3>
+
+    <div class="result-container">
+
+        <div class="box">
+            <p>CONSERVATIVE LOW</p>
+            <h2 id="low">--</h2>
+            <small>-10% estimate</small>
+        </div>
+
+        <div class="box main">
+            <p>PREDICTED PRICE</p>
+            <h2 id="price">--</h2>
+            <small>Model estimate</small>
+        </div>
+
+        <div class="box">
+            <p>OPTIMISTIC HIGH</p>
+            <h2 id="high">--</h2>
+            <small>+10% estimate</small>
+        </div>
+
+    </div>
+</div>
+
+<div id="footer">
+    23053320 House Prediction App V 1.1.0
+</div>
+
+<script>
+function predict() {
+    var area = document.getElementById("area").value;
+    var bedrooms = document.getElementById("bedrooms").value;
+
+    fetch("/predict", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            area: area,
+            bedrooms: bedrooms
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+       document.getElementById("price").innerText =
+    "₹" + Number(data.price).toLocaleString('en-IN');
+
+document.getElementById("low").innerText =
+    "₹" + Number(data.low).toLocaleString('en-IN');
+
+document.getElementById("high").innerText =
+    "₹" + Number(data.high).toLocaleString('en-IN');
+    });
+}
+</script>
+
+</body>
+</html>
